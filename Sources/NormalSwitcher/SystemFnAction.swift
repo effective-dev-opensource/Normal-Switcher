@@ -59,8 +59,11 @@ final class SystemFnAction {
         guard let original else { return }
         active = false
         let current = try access.read()
-        // A different current action belongs to the user, not to this app.
-        if force || current == takeover {
+        // HIToolboxSettings writes the preference before updating the live action.
+        // An interrupted restore can leave just the live action at Do Nothing.
+        let partialRestore = current.storedAction == original.storedAction
+            && current.effectiveAction == takeover.effectiveAction && current != original
+        if force || current == takeover || partialRestore {
             try access.apply(original)
             guard try access.read() == original else { throw FnControlError.recoveryFailed }
         }

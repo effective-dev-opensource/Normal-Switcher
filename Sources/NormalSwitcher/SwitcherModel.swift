@@ -214,11 +214,12 @@ final class SwitcherModel: ObservableObject {
             while !Task.isCancelled {
                 do { try await Task.sleep(for: .seconds(1)) } catch { return }
                 guard let self, self.isRunning, self.fnEnabled else { return }
-                if !self.isKeyboardAccessTrusted() {
+                let trusted = self.isKeyboardAccessTrusted()
+                if !trusted || !self.listener.isListening {
                     self.fnEnabled = false
                     if self.notice == nil {
                         self.noticeIsAccessibility = false
-                        self.notice = "Accessibility access was lost. Fn has been turned off. Enable Fn again to request access."
+                        self.notice = trusted ? "Keyboard monitoring stopped. Turn switching on again." : "Accessibility access was lost. Fn has been turned off. Enable Fn again to request access."
                     }
                     return
                 }
@@ -282,7 +283,7 @@ final class SwitcherModel: ObservableObject {
     }
 
     func openSource() {
-        if let url = URL(string: "https://github.com/maaatheeew/Normal-Switcher") { NSWorkspace.shared.open(url) }
+        if let url = URL(string: "https://github.com/effective-dev-opensource/Normal-Switcher") { NSWorkspace.shared.open(url) }
     }
 
     func quit() { NSApp.terminate(nil) }

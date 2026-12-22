@@ -24,7 +24,7 @@ swiftc -swift-version 6 -target arm64-apple-macos26.0 \
     Sources/NormalSwitcher/SystemLanguageIndicator.swift \
     Sources/NormalSwitcher/SwitcherModel.swift \
     Sources/NormalSwitcher/ActivationFeedback.swift \
-    Tests/KeyboardAccessTests.swift -o .build/tests/keyboard-access-tests
+    Tests/ShortcutTests.swift Tests/KeyboardAccessTests.swift -o .build/tests/keyboard-access-tests
 .build/tests/keyboard-access-tests
 python3 - <<'PYTEST'
 from pathlib import Path

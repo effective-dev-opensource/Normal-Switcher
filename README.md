@@ -5,7 +5,7 @@
     </td>
     <td valign="middle">
       <h1>Normal Switcher</h1>
-      <p>Your keyboard. Finally yours.<br>A tiny native macOS app that switches your keyboard language with a tap of Fn / 🌐.</p>
+      <p>Your keyboard. Finally yours.<br>A tiny native macOS app that switches your keyboard language with Fn / 🌐 or Control + Space.</p>
     </td>
   </tr>
 </table>
@@ -16,7 +16,7 @@
 
 ## Highlights
 
-- One tap of **Fn / 🌐** selects the next enabled input source directly
+- **Fn / 🌐** or **Control + Space** selects the next enabled input source directly
 - Fn combinations such as Fn + Delete and arrow keys keep working as combinations
 - Current keyboard language in the menu bar, with codes such as EN, RU, FR, or DE
 - Minimal system menu with **Status: On/Off** and **Quit Normal Switcher**
@@ -31,13 +31,13 @@
 
 - Apple Silicon Mac
 - macOS 26 or newer
-- Accessibility permission to handle Fn
+- Accessibility permission to handle both shortcuts
 
 ## Install
 
-Download [Normal-Switcher-1.1.4-macOS.zip](https://github.com/maaatheeew/Normal-Switcher/releases/download/v1.1.4/Normal-Switcher-1.1.4-macOS.zip), extract it, and move **Normal Switcher.app** to **Applications**.
+Download [Normal-Switcher-1.2.0-macOS.zip](https://github.com/effective-dev-opensource/Normal-Switcher/releases/download/v1.2.0/Normal-Switcher-1.2.0-macOS.zip), extract it, and move **Normal Switcher.app** to **Applications**.
 
-Development builds are also available as ZIP artifacts from successful [Build and verify runs on main](https://github.com/maaatheeew/Normal-Switcher/actions/workflows/build.yml?query=branch%3Amain). GitHub requires sign-in to download workflow artifacts.
+Development builds are also available as ZIP artifacts from successful [Build and verify runs on main](https://github.com/effective-dev-opensource/Normal-Switcher/actions/workflows/build.yml?query=branch%3Amain). GitHub requires sign-in to download workflow artifacts.
 
 The app is **ad-hoc signed, not Apple-notarized**. Updating or rebuilding it may require granting Accessibility permission again.
 
@@ -46,11 +46,13 @@ The app is **ad-hoc signed, not Apple-notarized**. Updating or rebuilding it may
 1. Open **Normal Switcher** and click its language code in the menu bar.
 2. Select **Status: On/Off** to open the controls, then turn on the large switch.
 3. When prompted, allow Normal Switcher in **System Settings → Privacy & Security → Accessibility**. If the existing entry is enabled but access is not recognized, remove that app entry, add the installed copy again, and reopen the app.
-4. Tap **Fn / 🌐** to switch languages. Enable **Launch at login** if desired.
+4. Tap **Fn / 🌐** or press **Control + Space** to switch languages. Enable **Launch at login** if desired.
 
 Closing the control window keeps the app running in the menu bar. Select **Quit Normal Switcher** to exit. The menu and controls follow your macOS appearance.
 
-Before taking control, the app checks access and starts its keyboard event monitors. It saves your current Fn action, sets the system action to **Do Nothing**, and selects input sources itself. Turning the switch off or quitting normally restores the saved action, including an originally absent preference. If you choose a different Fn action in System Settings while the app is active, that setting is preserved during restoration.
+Before taking control, the app checks access and starts a keyboard event tap. It saves your current Fn action, sets the system action to **Do Nothing**, and selects input sources itself. Turning the switch off or quitting normally restores the saved action, including an originally absent preference. If you choose a different Fn action in System Settings while the app is active, that setting is preserved during restoration.
+
+While switching is on and multiple input sources are available, Normal Switcher handles Control + Space once per press. It leaves the macOS shortcut settings unchanged. Turning switching off or quitting releases the shortcut.
 
 An interrupted run leaves a recovery snapshot for the next launch. Force-quitting or deleting the app cannot restore settings immediately. If Accessibility access is revoked while the app is running, it turns Fn handling off and attempts to restore the previous action. A failed settings operation is reported instead of silently treating it as successful.
 
@@ -59,7 +61,7 @@ An interrupted run leaves a recovery snapshot for the next launch. Force-quittin
 Swift 6.2 or newer is required.
 
 ```bash
-git clone https://github.com/maaatheeew/Normal-Switcher.git
+git clone https://github.com/effective-dev-opensource/Normal-Switcher.git
 cd Normal-Switcher
 ./scripts/test.sh
 python3 scripts/build.py
@@ -70,9 +72,9 @@ The app and ZIP are written to `dist/`. Xcode's `actool` compiles `Resources/App
 
 ## Verification
 
-`./scripts/test.sh` checks Fn taps and combinations, repeated presses, settings restoration and recovery, failed writes, manual settings changes, permission denial and delayed grants, unavailable event monitors, permission revocation, native-switch state rollback, menu/window wiring, confetti emission and cleanup, and exact system-indicator preference restoration.
+`./scripts/test.sh` checks Fn taps and combinations, Control + Space, key repeat, lost releases, selection retries, settings restoration and recovery, failed writes, manual settings changes, permission denial and delayed grants, unavailable event monitors, permission revocation, native-switch state rollback, menu/window wiring, confetti emission and cleanup, and exact system-indicator preference restoration.
 
-Settings and permission regressions use isolated preferences, fake system settings, and fake event monitors. Menu/window checks inspect configuration and invoke actions directly. Confetti checks inspect the bottom emitter, animations, click-through behavior, and layer cleanup. These tests do not verify real clicks, visual alignment, particle trajectories, physical Fn delivery, or a real login after reboot.
+Settings and permission regressions use isolated preferences, fake system settings, and fake event monitors. Shortcut tests use synthetic events. When Accessibility is available, they also start and stop a real event tap. Menu/window checks inspect configuration and invoke actions directly. Confetti checks inspect the bottom emitter, animations, click-through behavior, and layer cleanup. These tests do not verify real clicks, visual alignment, particle trajectories, physical Fn delivery, or a real login after reboot.
 
 The installed app also supports these explicit diagnostics:
 

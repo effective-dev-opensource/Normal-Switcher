@@ -91,6 +91,21 @@ struct SystemFnActionTests {
         precondition(access.current == manual, "Partial takeover must roll back both preference and cache")
         precondition(defaults.data(forKey: "originalFnSettings.v1") == nil)
 
+        let interrupted = SystemFnAction(access: access, defaults: defaults)
+        try interrupted.takeOver()
+        access.failNextWritePartially = true
+        do { try interrupted.restore(); fatalError("Partial restore must fail") } catch {}
+        precondition(defaults.data(forKey: "originalFnSettings.v1") != nil)
+        try interrupted.restore()
+        precondition(access.current == manual, "Retry must finish restoring the effective action")
+        precondition(defaults.data(forKey: "originalFnSettings.v1") == nil)
+
+        try interrupted.takeOver()
+        access.failNextWritePartially = true
+        do { try interrupted.restore(); fatalError("Partial restore must fail") } catch {}
+        try SystemFnAction(access: access, defaults: defaults).recover()
+        precondition(access.current == manual, "Next launch must finish an interrupted restore")
+
         let silentRestore = SystemFnAction(access: access, defaults: defaults)
         try silentRestore.takeOver()
         access.ignoredWrites = true

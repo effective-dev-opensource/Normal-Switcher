@@ -34,7 +34,8 @@ final class LayoutCatalog: NSObject {
     func destination() -> String? {
         let items = layouts()
         guard items.count > 1 else { return nil }
-        let current = items.firstIndex { $0.id == selectedID() }
+        let selected = selectedID()
+        let current = items.firstIndex { $0.id == selected }
         return items[current.map { ($0 + 1) % items.count } ?? 0].id
     }
 

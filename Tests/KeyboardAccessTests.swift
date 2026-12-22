@@ -42,6 +42,7 @@ private final class MemoryFnSettings: FnSettingsAccess {
 private final class TestFnListener: FnListening {
     var available = true
     var running = false
+    var isListening: Bool { running }
     func start() -> Bool { running = available; return available }
     func stop() { running = false }
 }
@@ -66,6 +67,7 @@ private final class KeyboardIndicatorSettings: IndicatorSettingsAccess {
 struct KeyboardAccessTests {
     static func main() async throws {
         NSApplication.shared.setActivationPolicy(.prohibited)
+        try await ShortcutTests.run()
         for storedEnabled in [false, true] {
             try await startupDoesNotPrompt(storedEnabled: storedEnabled)
         }
@@ -274,6 +276,11 @@ struct KeyboardAccessTests {
         }
         model.fnEnabled = true
         precondition(model.fnEnabled && listener.running)
+        listener.running = false
+        try await Task.sleep(for: .milliseconds(1400))
+        precondition(!model.fnEnabled && settings.current == original, "Dead monitor must restore settings")
+        precondition(defaults.object(forKey: "originalLanguageIndicator.v1") == nil)
+        model.fnEnabled = true
         access.granted = false
         try await Task.sleep(for: .milliseconds(1400))
         precondition(!model.fnEnabled && !listener.running, "Revocation must stop interception")
