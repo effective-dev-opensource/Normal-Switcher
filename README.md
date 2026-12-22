@@ -102,4 +102,4 @@ The celebration effect adapts [Kirchberg/Confetti](https://github.com/Kirchberg/
 
 Normal Switcher is available under the [MIT License](LICENSE). Apple frameworks and SF Symbols belong to Apple.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=maaatheeew%2FNormal-Switcher&type=Date)](https://star-history.com/#maaatheeew/Normal-Switcher&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=effective-dev-opensource%2FNormal-Switcher&type=Date)](https://star-history.com/#effective-dev-opensource/Normal-Switcher&Date)
